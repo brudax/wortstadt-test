@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; media-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="theme-color" content="#1b1f4b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -19,7 +19,7 @@
   --pri:#2e3480; --night:#1b1f4b; --gold:#ffc93c; --good:#1e9e6a; --good2:#d7f3e6;
   --bad:#d9534f; --bad2:#fbe3e2; --warn2:#fdf0d9; --mark:#fff176;
   --r:18px; --sh:0 4px 14px rgba(27,31,75,.10);
-  --font: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font: "Chalkboard SE", ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font)}
@@ -69,6 +69,16 @@ textarea{min-height:80px;resize:vertical}
 /* Tastatur */
 .out{font-size:30px;min-height:54px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin:8px 0;letter-spacing:1px;text-align:center}
 .out .err{background:var(--bad2);color:var(--bad);border-radius:4px}
+.cmp{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin:10px 0;font-size:15px}
+.cmp .w{font-size:30px;letter-spacing:2px}
+.cmp .x{color:var(--bad);text-decoration:line-through;background:var(--bad2);border-radius:4px}
+.cmp .gap{display:inline-block;min-width:.55em;border-bottom:3px solid var(--bad);color:transparent}
+.cmp .ap{background:var(--mark);border-radius:4px;box-shadow:0 0 0 2px #f2c200 inset}
+.hint{background:#eef0ff;border-radius:10px;padding:8px 12px;font-size:16px;margin:6px 0}
+.rec{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}
+.rec .t{flex:1 1 260px;font-size:16px}
+.rec .st{font-size:13px;color:var(--muted);min-width:70px}
+.btn.rec-on{background:#c0392b}
 .out .okc{color:var(--good)}
 .kbd{display:grid;gap:6px;user-select:none;-webkit-user-select:none}
 .kbd .r{display:flex;gap:6px;justify-content:center}
@@ -128,17 +138,33 @@ textarea{min-height:80px;resize:vertical}
   <h3>Einzelne Silben</h3>
   <p class="muted">Liest „Ad – vents – kranz“ und „Bun – des – län – der“ Silbe für Silbe. Klingen die Teile verständlich oder seltsam?</p>
   <div class="row"><button class="btn sec small" id="sylSay1">🔊 Ad-vents-kranz</button><button class="btn sec small" id="sylSay2">🔊 Bun-des-län-der</button></div>
-  <h3>Satzdiktat</h3>
-  <p class="muted">Erster Absatz vom Text der Woche zum 16.12., Satz für Satz mit Pause.</p>
-  <div class="row"><button class="btn sec small" id="dictPrev">◀</button><button class="btn small" id="dictSay">🔊 Satz 1 von 3</button><button class="btn sec small" id="dictNext">▶</button></div>
+  <h3>Satzdiktat (neu: in Wortgruppen)</h3>
+  <p class="muted">Erster Absatz vom Text der Woche zum 16.12. Erst den ganzen Satz hören, dann Wortgruppe für Wortgruppe – so wie im Schuldiktat. Das Tempo stellt der Schieber ein.</p>
+  <div class="row"><button class="btn sec small" id="dictPrev">◀ Satz</button><button class="btn sec small" id="dictWhole">🔊 ganzer Satz</button><button class="btn small" id="dictChunk">🔊 Wortgruppe 1</button><button class="btn sec small" id="dictNext">Satz ▶</button></div>
+  <div class="row"><span class="muted">Tempo</span><input type="range" id="rate" min="0.4" max="1" step="0.05" value="0.6" style="flex:1"><span class="muted" id="rateV"></span></div>
+  <div class="hint" id="dictShow"></div>
   <div class="verdict" data-q="tts_offline"><span>Spricht offline vom Icon?</span>
     <button class="choice" data-v="ja">ja</button><button class="choice" data-v="nein">nein</button><button class="choice" data-v="nur online">nur online</button></div>
   <div class="verdict" data-q="tts_vowel"><span>Kurz/lang klar hörbar (offen/Ofen, Mitte/Miete)?</span>
     <button class="choice" data-v="klar">klar</button><button class="choice" data-v="meist">meist</button><button class="choice" data-v="schlecht">schlecht</button></div>
   <div class="verdict" data-q="tts_syl"><span>Einzelne Silben verständlich?</span>
     <button class="choice" data-v="gut">gut</button><button class="choice" data-v="geht so">geht so</button><button class="choice" data-v="unbrauchbar">unbrauchbar</button></div>
-  <div class="verdict" data-q="tts_dict"><span>Satzdiktat: Tempo und Aussprache?</span>
+  <div class="verdict" data-q="tts_dict2"><span>Satzdiktat in Wortgruppen: brauchbar?</span>
     <button class="choice" data-v="gut">gut</button><button class="choice" data-v="zu schnell">zu schnell</button><button class="choice" data-v="holprig">holprig</button></div>
+</section>
+
+<!-- 1b Aufnahmen -->
+<section class="card" id="t1b">
+  <h2>1b · Eigene Aufnahmen (neu)</h2>
+  <p class="muted">Ein Elternteil spricht Sätze und Wörter ein, Clara hört sie später offline. Test: jede Zeile aufnehmen (Aufnehmen → sprechen → Stopp), abspielen. Danach App schließen, im Flugmodus neu starten und prüfen, ob die Aufnahmen noch abspielbar sind.</p>
+  <div id="recList"></div>
+  <p class="muted" id="recInfo"></p>
+  <div class="verdict" data-q="rec_ok"><span>Aufnehmen klappt (Mikrofon-Erlaubnis, Ton ok)?</span>
+    <button class="choice" data-v="ja">ja</button><button class="choice" data-v="nein">nein</button></div>
+  <div class="verdict" data-q="rec_persist"><span>Nach Neustart im Flugmodus noch abspielbar?</span>
+    <button class="choice" data-v="ja">ja</button><button class="choice" data-v="nein">nein</button></div>
+  <div class="verdict" data-q="rec_effort"><span>Aufwand fürs Einsprechen vertretbar?</span>
+    <button class="choice" data-v="ja">ja</button><button class="choice" data-v="zu umständlich">zu umständlich</button></div>
 </section>
 
 <!-- 2 Silbentrommel -->
@@ -173,14 +199,15 @@ textarea{min-height:80px;resize:vertical}
 <!-- 4 Tastatur + Mini-Diktat -->
 <section class="card" id="t4">
   <h2>4 · Tastatur und Mini-Diktat</h2>
-  <p class="muted">Eigene Tastatur mit ä, ö, ü, ß. ⇧ einmal = ein Großbuchstabe, zweimal schnell = feststellen. Die App liest ein Wort vor, Clara tippt, ✓ prüft und markiert die Fehlerstelle.</p>
+  <p class="muted">Eigene Tastatur mit ä, ö, ü, ß. ⇧ einmal = ein Großbuchstabe, zweimal schnell = feststellen. Die App liest ein Wort vor, Clara tippt, ✓ prüft. Neu: Bei Fehlern stehen Claras Schreibung und die richtige untereinander, mit Erklärung.</p>
   <div class="row" style="justify-content:center"><button class="btn sec small" id="mdHear">🔊 Wort hören</button><span class="muted" id="mdInfo"></span></div>
   <div class="out" id="kOut">&nbsp;</div>
   <div class="fb" id="mdFb"></div>
+  <div id="mdCmp"></div>
   <div class="kbd" id="kbd"></div>
   <div class="verdict" data-q="kbd_ok"><span>Tasten groß genug, Tippen klappt?</span>
     <button class="choice" data-v="gut">gut</button><button class="choice" data-v="zu klein">zu klein</button><button class="choice" data-v="hakelig">hakelig</button></div>
-  <div class="verdict" data-q="kbd_fb"><span>Fehlerstelle verständlich markiert?</span>
+  <div class="verdict" data-q="kbd_fb2"><span>Ist jetzt klar, was der Fehler war?</span>
     <button class="choice" data-v="ja">ja</button><button class="choice" data-v="unklar">unklar</button></div>
 </section>
 
@@ -221,7 +248,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const STORE_KEY = 'wortstadt-ipadtest.v1';
-const LABELS = { tts_offline:'Stimme offline', tts_vowel:'Kurz/lang hörbar', tts_syl:'Einzelsilben', tts_dict:'Satzdiktat', drum_fun:'Silbentrommel', drum_bows:'Silbenbögen', kl_ok:'Kurz/lang unterschieden', kbd_ok:'Tastatur', kbd_fb:'Fehlerstelle', font:'Schrift', city_like:'Stadt gefällt', city_fw:'Feuerwerk' };
+const LABELS = { tts_offline:'Stimme offline', tts_vowel:'Kurz/lang hörbar', tts_syl:'Einzelsilben', tts_dict:'Satzdiktat', tts_dict2:'Satzdiktat Wortgruppen (v2)', drum_fun:'Silbentrommel', drum_bows:'Silbenbögen', kl_ok:'Kurz/lang unterschieden', kbd_ok:'Tastatur', kbd_fb2:'Fehler verständlich (v2)', rec_ok:'Aufnehmen', rec_persist:'Aufnahme offline nach Neustart', rec_effort:'Aufwand Einsprechen', font:'Schrift', city_like:'Stadt gefällt', city_fw:'Feuerwerk' };
 let answers = {};
 try { answers = JSON.parse(localStorage.getItem(STORE_KEY) || '{}') || {}; } catch(e) { answers = {}; }
 function save(){ try { localStorage.setItem(STORE_KEY, JSON.stringify(answers)); } catch(e) {} updateSummary(); }
@@ -273,12 +300,70 @@ $('#pairBtns').innerHTML = PAIRS.map(p => `<button class="btn sec small" data-p=
 $$('#pairBtns [data-p]').forEach(b => b.addEventListener('click', () => sayParts(b.dataset.p.split('|'), slow ? 0.6 : 0.8)));
 $('#sylSay1').addEventListener('click', () => sayParts(['Ad','vents','kranz']));
 $('#sylSay2').addEventListener('click', () => sayParts(['Bun','des','län','der']));
-const SENT = ['Viele Familien stellen an Weihnachten einen geschmückten Tannenbaum in ihr Wohnzimmer.','Er gehört für viele Menschen zu den schönsten Symbolen des Weihnachtsfestes.','Doch woher kommt dieser Brauch eigentlich?'];
-let si = 0;
-function dictLabel(){ $('#dictSay').textContent = `🔊 Satz ${si+1} von ${SENT.length}`; }
-$('#dictSay').addEventListener('click', () => say(SENT[si], slow ? 0.55 : 0.75));
-$('#dictPrev').addEventListener('click', () => { si = (si + SENT.length - 1) % SENT.length; dictLabel(); });
-$('#dictNext').addEventListener('click', () => { si = (si + 1) % SENT.length; dictLabel(); });
+const SENT = [
+  ['Viele Familien stellen','an Weihnachten','einen geschmückten Tannenbaum','in ihr Wohnzimmer.'],
+  ['Er gehört für viele Menschen','zu den schönsten Symbolen','des Weihnachtsfestes.'],
+  ['Doch woher kommt','dieser Brauch eigentlich?']];
+let si = 0, ci = 0;
+const rateEl = $('#rate');
+function rate(){ return +rateEl.value; }
+rateEl.value = answers._rate || 0.6;
+function dictLabel(){
+  $('#dictChunk').textContent = `🔊 Wortgruppe ${ci+1} von ${SENT[si].length}`;
+  $('#dictShow').innerHTML = `Satz ${si+1}: ` + SENT[si].map((c,i) => i===ci ? `<b>${esc(c)}</b>` : esc(c)).join(' ');
+  $('#rateV').textContent = rate().toFixed(2);
+}
+$('#dictWhole').addEventListener('click', () => say(SENT[si].join(' '), Math.min(1, rate()+0.1)));
+$('#dictChunk').addEventListener('click', () => { say(SENT[si][ci], rate()); ci = (ci + 1) % SENT[si].length; setTimeout(dictLabel, 50); });
+$('#dictPrev').addEventListener('click', () => { si = (si + SENT.length - 1) % SENT.length; ci = 0; dictLabel(); });
+$('#dictNext').addEventListener('click', () => { si = (si + 1) % SENT.length; ci = 0; dictLabel(); });
+rateEl.addEventListener('input', () => { answers._rate = rate(); save(); dictLabel(); });
+dictLabel();
+
+/* ---------- 1b Aufnahmen ---------- */
+const REC_ITEMS = ['Viele Familien stellen an Weihnachten einen geschmückten Tannenbaum in ihr Wohnzimmer.','Er gehört für viele Menschen zu den schönsten Symbolen des Weihnachtsfestes.','Doch woher kommt dieser Brauch eigentlich?','Familien','eigentlich','Wohnzimmer','Brauch'];
+const DB = (() => {
+  let dbp = null;
+  function open(){ if(dbp) return dbp; dbp = new Promise((res, rej) => { const r = indexedDB.open('wortstadt-ipadtest', 1); r.onupgradeneeded = () => r.result.createObjectStore('rec'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); return dbp; }
+  const tx = (mode, fn) => open().then(db => new Promise((res, rej) => { const t = db.transaction('rec', mode), st = t.objectStore('rec'); const q = fn(st); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }));
+  return { get: k => tx('readonly', st => st.get(k)), put: (k, v) => tx('readwrite', st => st.put(v, k)) };
+})();
+let recorder = null, recIdx = -1, chunks = [], stream = null, audioEl = null;
+function pickMime(){ const c = ['audio/mp4','audio/webm;codecs=opus','audio/webm']; return (window.MediaRecorder && MediaRecorder.isTypeSupported) ? (c.find(t => MediaRecorder.isTypeSupported(t)) || '') : ''; }
+async function renderRec(){
+  const rows = await Promise.all(REC_ITEMS.map(async (t,i) => { let v = null; try { v = await DB.get('r'+i); } catch(e){} return [t, v]; }));
+  $('#recList').innerHTML = rows.map(([t,v],i) => `<div class="rec"><span class="t">${esc(t)}</span><span class="st">${v ? '✓ ' + (v.size/1024).toFixed(0) + ' KB' : '–'}</span><button class="btn small ${recIdx===i?'rec-on':''}" data-rec="${i}">${recIdx===i ? '■ Stopp' : '● Aufnehmen'}</button><button class="btn sec small" data-play="${i}" ${v?'':'disabled'}>▶</button></div>`).join('');
+  $$('#recList [data-rec]').forEach(b => b.addEventListener('click', () => toggleRec(+b.dataset.rec)));
+  $$('#recList [data-play]').forEach(b => b.addEventListener('click', () => play(+b.dataset.play)));
+  const n = rows.filter(r => r[1]).length;
+  $('#recInfo').textContent = window.MediaRecorder ? `${n} von ${REC_ITEMS.length} gespeichert · Format: ${pickMime() || 'Standard'}` : 'Dieses Gerät meldet keine Aufnahmefunktion (MediaRecorder fehlt).';
+  answers._rec = n; updateSummary();
+}
+async function toggleRec(i){
+  if(recorder && recorder.state === 'recording'){ recorder.stop(); return; }
+  if(!navigator.mediaDevices || !window.MediaRecorder){ toast('Aufnahme wird hier nicht unterstützt'); answers._recErr = 'nicht unterstützt'; save(); return; }
+  try {
+    stream = stream && stream.active ? stream : await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    const mime = pickMime(); chunks = []; recIdx = i;
+    recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+    recorder.ondataavailable = e => { if(e.data && e.data.size) chunks.push(e.data); };
+    recorder.onstop = async () => {
+      const blob = new Blob(chunks, { type: recorder.mimeType || mime || 'audio/mp4' });
+      try { await DB.put('r'+recIdx, blob); } catch(e){ toast('Speichern fehlgeschlagen: ' + e.message); answers._recErr = 'Speichern: ' + e.message; }
+      recIdx = -1; if(stream) stream.getTracks().forEach(t => t.stop()); stream = null; renderRec();
+    };
+    recorder.start(); renderRec();
+  } catch(e){ toast('Mikrofon: ' + (e.name || e.message)); answers._recErr = e.name || e.message; save(); recIdx = -1; renderRec(); }
+}
+async function play(i){
+  try {
+    const v = await DB.get('r'+i); if(!v){ toast('Keine Aufnahme'); return; }
+    if(synth) synth.cancel();
+    if(audioEl){ audioEl.pause(); URL.revokeObjectURL(audioEl.src); }
+    audioEl = new Audio(URL.createObjectURL(v)); await audioEl.play();
+  } catch(e){ toast('Abspielen: ' + (e.name || e.message)); answers._playErr = e.name || e.message; save(); }
+}
+if(window.indexedDB) renderRec(); else $('#recInfo').textContent = 'Kein IndexedDB verfügbar.';
 
 /* ---------- 2 Silbentrommel ---------- */
 const DRUM = [['Ta','ge'],['Kin','der'],['Fa','mi','li','en'],['Zim','mer'],['Weih','nach','ten'],['Ad','vents','kranz'],['wir'],['Bun','des','län','der'],['Kat','ze'],['Tan','nen','baum']];
@@ -347,29 +432,46 @@ function renderKbd(){
   renderOut();
   $$('#kbd [data-k]').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); press(b.dataset.k); }));
 }
-function diffMark(typed, target){
-  // einfache Ausrichtung per Levenshtein-Rückverfolgung
+function align(typed, target){
   const a = typed, b = target, n = a.length, m = b.length, d = [];
+  const cost = (x,y) => x === y ? 0 : (x.toLowerCase() === y.toLowerCase() ? 0.5 : 1);
   for(let i=0;i<=n;i++){ d[i]=[i]; } for(let j=0;j<=m;j++) d[0][j]=j;
-  for(let i=1;i<=n;i++) for(let j=1;j<=m;j++) d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
-  let i=n, j=m; const out=[];
+  for(let i=1;i<=n;i++) for(let j=1;j<=m;j++) d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+cost(a[i-1],b[j-1]));
+  let i=n, j=m; const ops=[];
   while(i>0 || j>0){
-    if(i>0 && j>0 && d[i][j]===d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)){ out.unshift([b[j-1], a[i-1]===b[j-1]]); i--; j--; }
-    else if(j>0 && d[i][j]===d[i][j-1]+1){ out.unshift([b[j-1], false]); j--; }
-    else { i--; if(out.length) out[0][1]=false; }
+    if(i>0 && j>0 && d[i][j]===d[i-1][j-1]+cost(a[i-1],b[j-1])){ ops.unshift({t: a[i-1]===b[j-1]?'ok':'sub', a:a[i-1], b:b[j-1]}); i--; j--; }
+    else if(j>0 && d[i][j]===d[i][j-1]+1){ ops.unshift({t:'ins', b:b[j-1]}); j--; }
+    else { ops.unshift({t:'del', a:a[i-1]}); i--; }
   }
-  return out.map(([c,ok]) => `<span class="${ok?'okc':'err'}">${esc(c)}</span>`).join('');
+  return ops;
+}
+function explain(ops){
+  const h = [];
+  ops.forEach(o => {
+    if(o.t === 'sub' && o.a.toLowerCase() === o.b.toLowerCase()) h.push(o.b === o.b.toUpperCase() ? `<b>${esc(o.b)}</b> wird großgeschrieben.` : `<b>${esc(o.b)}</b> wird kleingeschrieben.`);
+    else if(o.t === 'sub') h.push(`Hier gehört <b>${esc(o.b)}</b> hin, nicht ${esc(o.a)}.`);
+    else if(o.t === 'ins') h.push(`Hier fehlt ein <b>${esc(o.b)}</b>.`);
+    else if(o.t === 'del') h.push(`Das <b>${esc(o.a)}</b> ist zu viel.`);
+  });
+  return h;
+}
+function renderCmp(typed, target){
+  const ops = align(typed, target);
+  const top = ops.map(o => o.t==='ok' ? esc(o.a) : o.t==='ins' ? '<span class="gap">_</span>' : `<span class="x">${esc(o.a)}</span>`).join('');
+  const bot = ops.filter(o => o.t !== 'del').map(o => o.t==='ok' ? esc(o.b) : `<span class="ap">${esc(o.b)}</span>`).join('');
+  return `<div class="cmp"><span class="muted">Du:</span><span class="w">${top || '–'}</span><span class="muted">Richtig:</span><span class="w">${bot}</span></div>` + explain(ops).map(t => `<div class="hint">${t}</div>`).join('');
 }
 function press(k){
-  if(mdShown){ mdShown = null; kText = ''; shift = 0; mdi = (mdi + 1) % MD.length; $('#mdFb').textContent=''; mdInfo(); say(MD[mdi]); }
+  if(mdShown){ mdShown = null; kText = ''; shift = 0; mdi = (mdi + 1) % MD.length; $('#mdFb').textContent=''; $('#mdCmp').innerHTML=''; mdInfo(); say(MD[mdi]); }
   if(k === 'shift'){ const now = Date.now(); if(shift === 1 && now - lastShift < 400) shift = 2; else shift = shift ? 0 : 1; lastShift = now; }
   else if(k === 'bs') kText = kText.slice(0,-1);
   else if(k === 'space') kText += ' ';
   else if(k === 'ok'){
     const t = MD[mdi], ok = kText.trim() === t; mdStats.n++; if(ok) mdStats.ok++;
     $('#mdFb').className = 'fb ' + (ok ? 'ok' : 'no');
-    $('#mdFb').textContent = ok ? 'Richtig geschrieben! Taste drücken für das nächste Wort.' : 'So schreibt man es – rot ist die Aufpass-Stelle. Taste drücken für das nächste Wort.';
-    mdShown = ok ? `<span class="okc">${esc(t)}</span>` : diffMark(kText.trim(), t);
+    $('#mdFb').textContent = ok ? 'Richtig geschrieben! Taste drücken für das nächste Wort.' : 'Fast! Vergleiche – gelb sind die Aufpass-Stellen. Taste drücken für das nächste Wort.';
+    mdShown = ok ? `<span class="okc">${esc(t)}</span>` : esc(kText.trim());
+    $('#mdCmp').innerHTML = ok ? '' : renderCmp(kText.trim(), t);
     answers._md = mdStats; save();
   }
   else { kText += (shift && k !== 'ß') ? k.toUpperCase() : k; if(shift === 1) shift = 0; }
@@ -484,6 +586,10 @@ function updateSummary(){
   if(answers._drum) lines.push(`Trommel: ${answers._drum.ok}/${answers._drum.n} richtig`);
   if(answers._kl) lines.push(`Kurz/lang: ${answers._kl.ok}/${answers._kl.n} richtig`);
   if(answers._md) lines.push(`Mini-Diktat: ${answers._md.ok}/${answers._md.n} richtig`);
+  if(answers._rec !== undefined) lines.push('Aufnahmen gespeichert: ' + answers._rec);
+  if(answers._recErr) lines.push('Aufnahme-Fehler: ' + answers._recErr);
+  if(answers._playErr) lines.push('Abspiel-Fehler: ' + answers._playErr);
+  if(answers._rate) lines.push('Diktat-Tempo: ' + answers._rate);
   if(answers._fps) lines.push(`Feuerwerk: ca. ${answers._fps} Bilder/s`);
   if(answers._note) lines.push('Anmerkung: ' + answers._note);
   $('#summary').value = lines.join('\n');

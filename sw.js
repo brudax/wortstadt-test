@@ -1,5 +1,5 @@
 // Wortstadt – iPad-Test. Bei Änderungen VERSION hochzählen.
-const VERSION = 'wortstadt-ipadtest-1';
+const VERSION = 'wortstadt-ipadtest-2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
